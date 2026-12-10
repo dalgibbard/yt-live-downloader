@@ -226,8 +226,9 @@ contains.
 | Package | Pinned version | In image |
 | --- | --- | --- |
 | `Flask` | 3.1.3 | yes |
-| `gunicorn` | 26.2.0 | yes |
-| `yt-dlp[default,deno]` | 2026.10.26 | yes (`[default]`; Deno from `apk`) |
+| `gunicorn` | 27.0.1 | yes |
+| `urllib3` | 2.8.0 | yes |
+| `yt-dlp[default,deno]` | 2026.12.6 | yes (`[default]`; Deno from `apk`) |
 
 The image also installs `ffmpeg`, `tini`, and `deno` as Alpine packages. Audio-only
 captures rely on ffmpeg's `libmp3lame` encoder, which the Alpine `ffmpeg` package
@@ -235,12 +236,13 @@ provides.
 
 ## Local Python development
 
-Python 3.13 is recommended. Install `ffmpeg` with the operating system package
+Python 3.15 is recommended (the container image runs it, and CI tests it).
+Install `ffmpeg` with the operating system package
 manager first; the Python requirements provide yt-dlp and its Deno JavaScript
 runtime support.
 
 ```bash
-python3.13 -m venv .venv
+python3.15 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 mkdir -p downloads
