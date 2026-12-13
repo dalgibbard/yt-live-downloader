@@ -228,7 +228,7 @@ contains.
 | `Flask` | 3.1.3 | yes |
 | `gunicorn` | 27.0.1 | yes |
 | `urllib3` | 2.8.0 | yes |
-| `yt-dlp[default,deno]` | 2026.12.6 | yes (`[default]`; Deno from `apk`) |
+| `yt-dlp[default,deno]` | 2026.12.12 | yes (`[default]`; Deno from `apk`) |
 
 The image also installs `ffmpeg`, `tini`, and `deno` as Alpine packages. Audio-only
 captures rely on ffmpeg's `libmp3lame` encoder, which the Alpine `ffmpeg` package
