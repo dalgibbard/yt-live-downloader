@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.5](https://github.com/dalgibbard/yt-live-downloader/compare/yt-live-downloader-v1.3.4...yt-live-downloader-v1.3.5) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** bump yt-dlp to 2026.12.12 ([#32](https://github.com/dalgibbard/yt-live-downloader/issues/32)) ([f71925f](https://github.com/dalgibbard/yt-live-downloader/commit/f71925f6de18de302cdec547bc985f302b8eb7ab))
+
 ## [1.3.4](https://github.com/dalgibbard/yt-live-downloader/compare/yt-live-downloader-v1.3.3...yt-live-downloader-v1.3.4) (2026-12-10)
 
 
