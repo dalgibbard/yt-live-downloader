@@ -1252,8 +1252,7 @@ input[aria-invalid="true"] {
     font-size: 0.75rem;
 }
 
-.error-card summary {
-    cursor: pointer;
+.error-summary {
     font-weight: 750;
 }
 
