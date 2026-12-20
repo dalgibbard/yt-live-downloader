@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/dalgibbard/yt-live-downloader/compare/yt-live-downloader-v1.5.0...yt-live-downloader-v1.6.0) (2026-12-20)
+
+
+### Features
+
+* show the raw failure message inline in the row error card ([#38](https://github.com/dalgibbard/yt-live-downloader/issues/38)) ([e9c885c](https://github.com/dalgibbard/yt-live-downloader/commit/e9c885c77872e9ecb344ab1c1b3f412a66d321bb))
+
 ## [1.5.0](https://github.com/dalgibbard/yt-live-downloader/compare/yt-live-downloader-v1.4.0...yt-live-downloader-v1.5.0) (2026-12-20)
 
 
