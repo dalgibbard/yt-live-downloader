@@ -900,3 +900,33 @@ def test_bot_gate_failure_hint_mentions_cookies():
         _classify_failure("[youtube] x: Sign in to confirm you're not a bot.")
         == "YouTube asked for a sign-in - the stored YouTube cookies may be stale"
     )
+
+
+def test_json_cookie_export_is_filtered_and_converted():
+    text = (
+        '[{"domain":"youtube.com","hostOnly":false,"path":"/","name":"SID",'
+        '"value":"***","expirationDate":1790000000.5,"secure":true},'
+        '{"domain":"google.com","hostOnly":false,"path":"/","name":"NID","value":"x"},'
+        '{"domain":"www.youtube.com","hostOnly":true,"path":"/","name":"HSID",'
+        '"value":"h","session":true}]'
+    )
+    out = worker_module._normalize_cookie_text(text)
+    lines = [line for line in out.splitlines() if line and not line.startswith("#")]
+    assert lines == [
+        ".youtube.com\tTRUE\t/\tTRUE\t1790000000\tSID\t***",
+        "www.youtube.com\tFALSE\t/\tFALSE\t2147483647\tHSID\th",
+    ]
+
+
+def test_json_cookie_export_accepts_cookies_wrapper():
+    text = '{"cookies":[{"domain":".youtube.com","hostOnly":false,"path":"/",'
+    text += '"name":"SID","value":"***","secure":true}]}'
+    out = worker_module._normalize_cookie_text(text)
+    assert ".youtube.com\tTRUE\t/\tTRUE\t2147483647\tSID\t***" in out
+
+
+def test_json_cookie_export_without_youtube_cookies_is_empty():
+    text = (
+        '[{"domain":"example.com","hostOnly":false,"path":"/","name":"a","value":"b"}]'
+    )
+    assert worker_module._normalize_cookie_text(text) == ""

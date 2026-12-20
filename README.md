@@ -345,9 +345,11 @@ resume state, and deleting the parent's video file leaves it in place.
 YouTube intermittently gates requests with "Sign in to confirm you're not a
 bot", which hits live streams hardest. To get past it, paste cookies from a
 logged-in browser into the **YouTube cookies** panel on the main page (or
-`POST /api/settings/cookies`). Both shapes are accepted: a raw `Cookie:` header
-(`SID=…; SAPISID=…`) and a Netscape `cookies.txt` export - the former is
-rewritten into single-domain Netscape lines for youtube.com.
+`POST /api/settings/cookies`). Three shapes are accepted: a raw `Cookie:` header
+(`SID=…; SAPISID=…`), a Netscape `cookies.txt` export, and a Cookie-Editor style
+JSON array - the first two are rewritten into single-domain Netscape lines for
+youtube.com, and the JSON export is filtered to YouTube domains (everything
+else in a browser-wide export is dropped) before conversion.
 
 Cookies are stored in the SQLite `app_settings` table (key `youtube_cookies`)
 and materialised to `.cookies/youtube.txt` under the download directory at the
