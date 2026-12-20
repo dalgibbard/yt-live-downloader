@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/dalgibbard/yt-live-downloader/compare/yt-live-downloader-v1.3.5...yt-live-downloader-v1.4.0) (2026-12-20)
+
+
+### Features
+
+* add YouTube cookie support for bot-gated streams ([#34](https://github.com/dalgibbard/yt-live-downloader/issues/34)) ([3273c5a](https://github.com/dalgibbard/yt-live-downloader/commit/3273c5a691e2077f3ba5204f491f2cd05a599a07))
+
 ## [1.3.5](https://github.com/dalgibbard/yt-live-downloader/compare/yt-live-downloader-v1.3.4...yt-live-downloader-v1.3.5) (2026-12-13)
 
 
