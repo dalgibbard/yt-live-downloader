@@ -817,7 +817,6 @@
             errorDetail.textContent = error.detail;
             errorDetail.hidden = !error.detail;
         } else {
-            errorCard.open = false;
             errorSummary.textContent = "";
             errorDetail.textContent = "";
         }
