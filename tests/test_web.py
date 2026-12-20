@@ -400,3 +400,38 @@ def test_mp3_extraction_is_refused_when_the_video_file_is_gone(app_bundle):
     response = client.post(f"/api/downloads/{job['id']}/audio")
     assert response.status_code == 409
     assert "not available" in response.get_json()["error"]["message"]
+
+
+def test_cookie_settings_roundtrip(app_bundle):
+    _app, client, store, _manager, _root = app_bundle
+    assert client.get("/api/settings/cookies").get_json() == {
+        "configured": False,
+        "updated_at": None,
+        "size_bytes": 0,
+    }
+
+    saved = client.post("/api/settings/cookies", json={"cookies": "SID=***"})
+    assert saved.status_code == 200
+    body = saved.get_json()
+    assert body["configured"] is True
+    assert body["size_bytes"] == 7
+    assert body["updated_at"]
+
+    listed = client.get("/api/settings/cookies").get_json()
+    assert listed["configured"] is True
+    assert listed["updated_at"] == body["updated_at"]
+
+    assert client.delete("/api/settings/cookies").get_json() == {
+        "configured": False,
+        "updated_at": None,
+        "size_bytes": 0,
+    }
+    assert store.get_setting("youtube_cookies") is None
+
+
+def test_cookie_settings_reject_empty_payload(app_bundle):
+    _app, client, _store, _manager, _root = app_bundle
+    assert (
+        client.post("/api/settings/cookies", json={"cookies": "  "}).status_code == 400
+    )
+    assert client.post("/api/settings/cookies", json={"cookies": 5}).status_code == 400

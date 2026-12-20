@@ -1946,6 +1946,88 @@
         }
     });
 
+    const cookiesInput = document.getElementById("cookies-input");
+    const cookiesStatus = document.getElementById("cookies-status");
+    const cookiesSave = document.getElementById("cookies-save");
+    const cookiesClear = document.getElementById("cookies-clear");
+    const cookiesError = document.getElementById("cookies-error");
+
+    function renderCookieStatus(data) {
+        if (!data.configured) {
+            cookiesStatus.textContent =
+                "No cookies stored. When YouTube gates a live stream with \"sign in to confirm you're not a bot\", paste cookies exported from a logged-in browser here.";
+            cookiesClear.hidden = true;
+            return;
+        }
+        const when = data.updated_at ? new Date(data.updated_at) : null;
+        const saved =
+            when && !Number.isNaN(when.getTime()) ? when.toLocaleString() : "an unknown time";
+        cookiesStatus.textContent =
+            `Cookies stored (${data.size_bytes} bytes, saved ${saved}). They are sent with every capture; re-paste if YouTube asks to sign in again.`;
+        cookiesClear.hidden = false;
+    }
+
+    async function loadCookieStatus() {
+        try {
+            renderCookieStatus(await requestJson("/api/settings/cookies"));
+        } catch (_error) {
+            // Keep the default hint when the status cannot be read.
+        }
+    }
+
+    function setCookiesBusy(busy) {
+        cookiesSave.setAttribute("aria-busy", busy ? "true" : "false");
+        cookiesSave.disabled = busy;
+    }
+
+    function showCookiesError(message) {
+        cookiesError.textContent = message;
+        cookiesError.hidden = !message;
+    }
+
+    cookiesSave.addEventListener("click", async () => {
+        const cookies = cookiesInput.value.trim();
+        if (!cookies) {
+            showCookiesError("Paste a cookie header or a cookies.txt export first.");
+            return;
+        }
+        showCookiesError("");
+        setCookiesBusy(true);
+        try {
+            renderCookieStatus(
+                await requestJson("/api/settings/cookies", {
+                    method: "POST",
+                    body: JSON.stringify({ cookies }),
+                })
+            );
+            cookiesInput.value = "";
+        } catch (error) {
+            showCookiesError(
+                error && error.message ? error.message : "Could not save cookies."
+            );
+        } finally {
+            setCookiesBusy(false);
+        }
+    });
+
+    cookiesClear.addEventListener("click", async () => {
+        setCookiesBusy(true);
+        try {
+            renderCookieStatus(
+                await requestJson("/api/settings/cookies", { method: "DELETE" })
+            );
+            cookiesInput.value = "";
+            showCookiesError("");
+        } catch (error) {
+            showCookiesError(
+                error && error.message ? error.message : "Could not clear cookies."
+            );
+        } finally {
+            setCookiesBusy(false);
+        }
+    });
+
+    void loadCookieStatus();
     renderDownloads();
     void pollDownloads();
 })();

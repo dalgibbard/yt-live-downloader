@@ -340,6 +340,26 @@ capture, or when its file is missing or deleted. The derived MP3 is an ordinary
 capture afterwards — its own row, its own download, delete, rename, playback, and
 resume state, and deleting the parent's video file leaves it in place.
 
+## YouTube cookies
+
+YouTube intermittently gates requests with "Sign in to confirm you're not a
+bot", which hits live streams hardest. To get past it, paste cookies from a
+logged-in browser into the **YouTube cookies** panel on the main page (or
+`POST /api/settings/cookies`). Both shapes are accepted: a raw `Cookie:` header
+(`SID=…; SAPISID=…`) and a Netscape `cookies.txt` export - the former is
+rewritten into single-domain Netscape lines for youtube.com.
+
+Cookies are stored in the SQLite `app_settings` table (key `youtube_cookies`)
+and materialised to `.cookies/youtube.txt` under the download directory at the
+start of every capture, so they are sent with every yt-dlp run and survive
+restarts with the database. The value itself is never returned by the API -
+`GET /api/settings/cookies` reports only whether cookies are configured, when
+they were saved, and their size.
+
+YouTube cookies expire, so re-paste them whenever a capture fails with "YouTube
+asked for a sign-in". There is no automatic refresh; the panel shows the saved
+timestamp so staleness is visible.
+
 ## Playback and resume
 
 The player opens from the row's **Play** action or by clicking the card thumbnail,

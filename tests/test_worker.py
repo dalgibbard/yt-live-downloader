@@ -512,7 +512,7 @@ class StubReporter:
         ),
         (
             "ERROR: [youtube] Sign in to confirm you're not a bot",
-            "YouTube asked for a sign-in before it would serve this video",
+            "YouTube asked for a sign-in - the stored YouTube cookies may be stale",
         ),
         (
             "ERROR: [youtube] This video is not available in your country",
@@ -856,3 +856,47 @@ def test_cancel_during_live_requeue_wait_exits_worker(tmp_path, monkeypatch):
     assert cancelled["state"] == "cancelled"
     assert not list(root.glob("*.mp4"))
     reopened.close()
+
+
+def test_cookie_header_is_rewritten_as_netscape():
+    text = worker_module._normalize_cookie_text(
+        "Cookie: SID=***; SAPISID=abc; SIDCC=xyz"
+    )
+    lines = [line for line in text.splitlines() if line and not line.startswith("#")]
+    assert lines == [
+        ".youtube.com\tTRUE\t/\tTRUE\t2147483647\tSID\t***",
+        ".youtube.com\tTRUE\t/\tTRUE\t2147483647\tSAPISID\tabc",
+        ".youtube.com\tTRUE\t/\tTRUE\t2147483647\tSIDCC\txyz",
+    ]
+
+
+def test_netscape_cookie_export_passes_through_verbatim():
+    export = "# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t123\tSID\t***\n"
+    assert worker_module._normalize_cookie_text(export) == export
+
+
+def test_materialize_cookie_file_writes_stored_value(tmp_path):
+    store = DownloadStore(tmp_path / "downloads")
+    assert worker_module._materialize_cookie_file(store) is None
+    store.set_setting(worker_module.COOKIE_SETTING, "SID=***")
+    path = worker_module._materialize_cookie_file(store)
+    assert path is not None
+    assert path.read_text().endswith("\tSID\t***\n")
+    store.close()
+
+
+def test_ydl_options_include_cookiefile_when_given(tmp_path):
+    store = DownloadStore(tmp_path / "downloads")
+    reporter = ProgressReporter(store, "job-id", 1)
+    assert "cookiefile" not in _ydl_options(tmp_path, reporter)
+    cookie_path = tmp_path / "c.txt"
+    with_cookies = _ydl_options(tmp_path, reporter, cookiefile=cookie_path)
+    assert with_cookies["cookiefile"] == str(cookie_path)
+    store.close()
+
+
+def test_bot_gate_failure_hint_mentions_cookies():
+    assert (
+        _classify_failure("[youtube] x: Sign in to confirm you're not a bot.")
+        == "YouTube asked for a sign-in - the stored YouTube cookies may be stale"
+    )

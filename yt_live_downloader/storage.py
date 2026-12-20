@@ -385,6 +385,20 @@ class DownloadStore:
             (key, value),
         )
 
+    def get_setting(self, key: str) -> str | None:
+        row = self._connection.execute(
+            "SELECT value FROM app_settings WHERE key = ?", (key,)
+        ).fetchone()
+        return None if row is None else str(row[0])
+
+    def set_setting(self, key: str, value: str) -> None:
+        with self._lock, self._connection:
+            self._set_setting(key, value)
+
+    def delete_setting(self, key: str) -> None:
+        with self._lock, self._connection:
+            self._connection.execute("DELETE FROM app_settings WHERE key = ?", (key,))
+
     def _migrate_legacy_json(self) -> None:
         migration_key = "legacy_json_migrated"
         if self._setting_exists(migration_key):
