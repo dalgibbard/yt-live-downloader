@@ -90,6 +90,35 @@
             </form>
         </section>
 
+        <details class="cookies-card" id="cookies-card">
+            <summary>YouTube cookies</summary>
+            <p class="field-hint" id="cookies-status">
+                No cookies stored. When YouTube gates a live stream with
+                "sign in to confirm you're not a bot", paste cookies exported
+                from a logged-in browser here.
+            </p>
+            <label class="cookies-label" for="cookies-input">
+                Cookie header or cookies.txt export
+            </label>
+            <textarea
+                id="cookies-input"
+                rows="3"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="SID=…; SAPISID=…  or  # Netscape HTTP Cookie File"
+            ></textarea>
+            <div class="cookies-actions">
+                <button class="button" id="cookies-save" type="button">
+                    <span class="button-spinner" aria-hidden="true"></span>
+                    <span class="button-label">Save cookies</span>
+                </button>
+                <button class="text-button" id="cookies-clear" type="button" hidden>
+                    Clear stored cookies
+                </button>
+                <p class="form-error" id="cookies-error" role="alert" hidden></p>
+            </div>
+        </details>
+
         <div class="connection-banner" id="connection-banner" role="status" hidden>
             <span aria-hidden="true">●</span>
             <span id="connection-message">Updates are temporarily unavailable.</span>

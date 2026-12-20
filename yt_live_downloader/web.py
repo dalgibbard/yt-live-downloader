@@ -18,10 +18,12 @@ from .filesystem import (
 )
 from .manager import DownloadManager
 from .storage import ACTIVE_STATES, DownloadStore, JobNotFound, utc_now
+from .worker import COOKIE_SETTING
 
 LOGGER = logging.getLogger(__name__)
 MAX_URL_LENGTH = 2_048
 MAX_TITLE_LENGTH = 180
+MAX_COOKIE_LENGTH = 65_536
 PLAYBACK_MIMETYPES = {
     ".m4a": "audio/mp4",
     ".m4v": "video/mp4",
@@ -64,7 +66,8 @@ def create_app(
         MAX_CONCURRENT_DOWNLOADS=_positive_int(
             os.environ.get("MAX_CONCURRENT_DOWNLOADS"), default=6, maximum=16
         ),
-        MAX_CONTENT_LENGTH=16 * 1024,
+        # 64 KiB so a pasted cookies.txt fits; job payloads are far smaller.
+        MAX_CONTENT_LENGTH=64 * 1024,
         START_DOWNLOAD_MANAGER=True,
         TESTING=False,
     )
@@ -296,6 +299,47 @@ def create_app(
             mimetype=mimetype,
             conditional=True,
         )
+
+    @app.get("/api/settings/cookies")
+    def get_cookie_settings() -> Response:
+        raw = store.get_setting(COOKIE_SETTING) or ""
+        return jsonify(
+            {
+                "configured": bool(raw.strip()),
+                "updated_at": store.get_setting(f"{COOKIE_SETTING}_updated_at"),
+                "size_bytes": len(raw.encode("utf-8")),
+            }
+        )
+
+    @app.post("/api/settings/cookies")
+    def set_cookie_settings() -> Response | tuple[Response, int]:
+        payload = _json_object()
+        if payload is None:
+            return _api_error("invalid_request", "Expected a JSON request body", 400)
+        cookies = payload.get("cookies")
+        if not isinstance(cookies, str) or not cookies.strip():
+            return _api_error(
+                "invalid_request",
+                "Paste a cookie header or a cookies.txt export",
+                400,
+            )
+        if len(cookies) > MAX_COOKIE_LENGTH:
+            return _api_error("invalid_request", "Cookie payload is too large", 413)
+        store.set_setting(COOKIE_SETTING, cookies)
+        store.set_setting(f"{COOKIE_SETTING}_updated_at", utc_now())
+        return jsonify(
+            {
+                "configured": True,
+                "updated_at": store.get_setting(f"{COOKIE_SETTING}_updated_at"),
+                "size_bytes": len(cookies.encode("utf-8")),
+            }
+        )
+
+    @app.delete("/api/settings/cookies")
+    def delete_cookie_settings() -> Response:
+        store.delete_setting(COOKIE_SETTING)
+        store.delete_setting(f"{COOKIE_SETTING}_updated_at")
+        return jsonify({"configured": False, "updated_at": None, "size_bytes": 0})
 
     if app.config["START_DOWNLOAD_MANAGER"]:
         manager.start()

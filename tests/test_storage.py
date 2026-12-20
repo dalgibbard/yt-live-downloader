@@ -173,3 +173,15 @@ def test_legacy_database_gains_the_derived_from_column(tmp_path):
     )
     assert added["derived_from"] == job["id"]
     reopened.close()
+
+
+def test_settings_get_set_delete(tmp_path):
+    store = DownloadStore(tmp_path / "downloads")
+    assert store.get_setting("k") is None
+    store.set_setting("k", "v")
+    assert store.get_setting("k") == "v"
+    store.set_setting("k", "v2")
+    assert store.get_setting("k") == "v2"
+    store.delete_setting("k")
+    assert store.get_setting("k") is None
+    store.close()
