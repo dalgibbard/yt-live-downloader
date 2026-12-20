@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/dalgibbard/yt-live-downloader/compare/yt-live-downloader-v1.4.0...yt-live-downloader-v1.5.0) (2026-12-20)
+
+
+### Features
+
+* accept JSON cookie exports filtered to YouTube domains ([#36](https://github.com/dalgibbard/yt-live-downloader/issues/36)) ([2c810f1](https://github.com/dalgibbard/yt-live-downloader/commit/2c810f14a09dad06f4007bc045509ef217c2c1e4))
+
 ## [1.4.0](https://github.com/dalgibbard/yt-live-downloader/compare/yt-live-downloader-v1.3.5...yt-live-downloader-v1.4.0) (2026-12-20)
 
 
